@@ -1,7 +1,7 @@
 ﻿/*
     The MIT License
 
-    Copyright(c) 2024 OrgaiCom
+    Copyright(c) 2026 OrgaiCom
 
     以下に定める条件に従い、本ソフトウェアおよび関連文書のファイル（以下「ソフトウェア」）
     の複製を取得するすべての人に対し、ソフトウェアを無制限に扱うことを無償で許可します。
@@ -39,6 +39,7 @@ namespace CommonClass
         /// 文字列内の"\n"をLFに変換します。
         /// 文字列内の"\r"をCRに変換します。
         /// 文字列内の"\t"をタブに変換します。
+        /// 文字列内の"\;"を','に変換します。
         /// 文字列内の"\0"を空文字に変換します。
         /// </summary>
         /// <param name="str">変換する文字列</param>
@@ -54,6 +55,11 @@ namespace CommonClass
                 {
                     switch (str[i + 1])
                     {
+                        case ';':
+                            result.Append(',');
+                            i++;
+                            break;
+
                         case '\\':
                             result.Append('\\');
                             i++;
@@ -91,6 +97,58 @@ namespace CommonClass
             }
 
             return result.ToString();
+        }
+
+        /// <summary>
+        /// 指定された文字列内の特殊文字をエスケープシーケンスに変換した文字列を返します。
+        /// 文字列内の'\'を"\\"に変換します。
+        /// 文字列内のCRを"\r"に変換します。
+        /// 文字列内のLFを"\n"に変換します。
+        /// 文字列内のタブを"\t"に変換します。
+        /// 文字列内の','を"\;"に変換します。
+        /// </summary>
+        /// <param name="str">変換する文字列</param>
+        /// <returns>string | 変換後の文字列   失敗：null</returns>
+        public string ToEscapeSequence(string str)
+        {
+            if (str == null)
+            {
+                return null;
+            }
+
+            StringBuilder sb = new StringBuilder();
+
+            foreach (char c in str)
+            {
+                switch (c)
+                {
+                    case ',':
+                        sb.Append("\\;");
+                        break;
+
+                    case '\\':
+                        sb.Append("\\\\");
+                        break;
+
+                    case '\r':
+                        sb.Append("\\r");
+                        break;
+
+                    case '\n':
+                        sb.Append("\\n");
+                        break;
+
+                    case '\t':
+                        sb.Append("\\t");
+                        break;
+
+                    default:
+                        sb.Append(c);
+                        break;
+                }
+            }
+
+            return sb.ToString();
         }
     }
 }

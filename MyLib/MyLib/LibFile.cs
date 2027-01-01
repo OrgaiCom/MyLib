@@ -1,7 +1,7 @@
 ﻿/*
     The MIT License
 
-    Copyright(c) 2024 OrgaiCom
+    Copyright(c) 2026 OrgaiCom
 
     以下に定める条件に従い、本ソフトウェアおよび関連文書のファイル（以下「ソフトウェア」）
     の複製を取得するすべての人に対し、ソフトウェアを無制限に扱うことを無償で許可します。
@@ -36,6 +36,8 @@ namespace CommonClass
     /// </summary>
     public class LibFile
     {
+        static LibMsgBox libMsgBox = new LibMsgBox();
+
         /// <summary>
         /// フォルダを再帰的にコピーするための関数
         /// </summary>
@@ -51,7 +53,7 @@ namespace CommonClass
             // コピー先のディレクトリがなければ作成
             if (!Directory.Exists(destDirName))
             {
-                Directory.CreateDirectory(destDirName);
+                CreateDirectory(destDirName);
             }
 
             // コピー元のディレクトリ内のファイルをコピー
@@ -59,7 +61,7 @@ namespace CommonClass
             {
                 success = FileCopyNewer(file, Path.Combine(destDirName, Path.GetFileName(file)), libLog);
 
-                if(success == false)
+                if (success == false)
                 {
                     return false;
                 }
@@ -73,7 +75,7 @@ namespace CommonClass
                 {
                     success = CopyDirectory(dir, Path.Combine(destDirName, Path.GetFileName(dir)), libLog);
 
-                    if(success == false)
+                    if (success == false)
                     {
                         return false;
                     }
@@ -81,6 +83,96 @@ namespace CommonClass
             }
 
             return true;
+        }
+
+        public bool CopyDirectoryWithExclusion(string sourceDirName, string destDirName, List<string> excludeFolders, LibLog libLog = null, bool copySubDirs = true)
+        {
+            bool success = true;
+
+            // 除外リストのチェック
+            string fullSourceDir = Path.GetFullPath(sourceDirName).TrimEnd(Path.DirectorySeparatorChar);
+            if (excludeFolders != null)
+            {
+                foreach (string exclude in excludeFolders)
+                {
+                    string fullExclude = exclude.TrimEnd(Path.DirectorySeparatorChar); // excludeFoldersにはすでに正規化されたパスが格納されていると仮定
+                    if (fullSourceDir.Equals(fullExclude, StringComparison.OrdinalIgnoreCase))
+                    {
+                        libLog?.WriteLine($"フォルダ「{sourceDirName}」は除外リストに含まれているため、コピーをスキップしました。");
+                        return true;
+                    }
+                }
+            }
+
+            // コピー先のディレクトリがなければ作成
+            if (!Directory.Exists(destDirName))
+            {
+                CreateDirectory(destDirName);
+            }
+
+            // コピー元のディレクトリ内のファイルをコピー
+            foreach (string file in Directory.GetFiles(sourceDirName))
+            {
+                success = FileCopyNewer(file, Path.Combine(destDirName, Path.GetFileName(file)), libLog);
+                if (!success) return false;
+            }
+
+            // サブディレクトリが存在する場合は、それらもコピー
+            if (copySubDirs)
+            {
+                foreach (string dir in Directory.GetDirectories(sourceDirName))
+                {
+                    // 新しいメソッドを再帰的に呼び出す
+                    success = CopyDirectoryWithExclusion(dir, Path.Combine(destDirName, Path.GetFileName(dir)), excludeFolders, libLog, copySubDirs);
+                    if (!success) return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// 指定されたパラメータのディレクトリを作成します。
+        /// </summary>
+        /// <param name="dirPath">ディレクトリのパス</param>
+        /// <returns>DirectoryInfo | 作成したディレクトリのDirectoryInfo</returns>
+        public DirectoryInfo CreateDirectory(string dirPath)
+        {
+            DirectoryInfo dirInfo;
+
+            dirInfo = Directory.CreateDirectory(dirPath);
+
+            if (Directory.Exists(dirPath) == false)
+            {
+                libMsgBox.ShowInfo("dirPathが存在しません。");
+            }
+
+            return dirInfo;
+        }
+
+        /// <summary>
+        /// Directoryを移動/名前変更します。
+        /// </summary>
+        /// <param name="oldPath">変更前のパス</param>
+        /// <param name="newPath">変更後のパス</param>
+        /// <returns>bool | true:成功   false:失敗</returns>
+        public bool MoveDirectory(string oldPath, string newPath)
+        {
+            bool success = true;
+
+            Directory.Move(oldPath, newPath);
+
+            if (Directory.Exists(newPath) == false)
+            {
+                libMsgBox.ShowInfo("newPathが存在しません。");
+            }
+
+            if (Directory.Exists(oldPath) == true)
+            {
+                libMsgBox.ShowInfo("oldPathが存在します。");
+            }
+
+            return success;
         }
 
         /// <summary>
@@ -116,13 +208,13 @@ namespace CommonClass
                 // コピー先ファイルが存在しない場合、またはコピー元ファイルが新しい場合、ファイルをコピーします。
                 if (!File.Exists(dstFilePath))
                 {
-                    result = FileCopyWithTimeStamp(srcFilePath, dstFilePath, libLog);
+                    result = FileCopyFlush(srcFilePath, dstFilePath, libLog);
 
                     return result;
                 }
                 else if (dTimeSrc > dTimeDst)
                 {
-                    result = FileCopyWithTimeStamp(srcFilePath, dstFilePath, libLog);
+                    result = FileCopyFlush(srcFilePath, dstFilePath, libLog);
 
                     return result;
                 }
@@ -141,8 +233,14 @@ namespace CommonClass
                     return false;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                if (libLog != null)
+                {
+                    libLog.WriteLineError("ファイル（" + srcFilePath + "）をファイル（" + dstFilePath + "）にコピー失敗しました。ex.Message = " + ex.Message);
+                }
+                
+                return false;
             }
 
             // エラーが発生した場合は、falseを返します。
@@ -155,13 +253,13 @@ namespace CommonClass
         }
 
         /// <summary>
-        /// ファイルコピーを行います。タイムスタンプもコピーします。
+        /// ファイルコピーを行います。
         /// </summary>
         /// <param name="srcFilePath">コピー元のファイルのパス</param>
         /// <param name="dstFilePath">コピー先のファイルのパス</param>
         /// <param name="libLog">LibLogクラスのインスタンス。指定するとファイルコピーごとにログを出す。（デフォルト：null）</param>
         /// <returns>bool | true:成功   false:失敗</returns>
-        public bool FileCopyWithTimeStamp(string srcFilePath, string dstFilePath, LibLog libLog = null)
+        public bool FileCopy(string srcFilePath, string dstFilePath, LibLog libLog = null)
         {
             try
             {
@@ -184,7 +282,7 @@ namespace CommonClass
 
                 return true;
             }
-            catch(Exception)
+            catch (Exception)
             {
                 if (libLog != null)
                 {
@@ -193,6 +291,106 @@ namespace CommonClass
 
                 return false;
             }
+        }
+
+        /// <summary>
+        /// ファイルコピーを行います。
+        /// ※遅延書き込みはしないようにします。
+        /// ※タイムスタンプ（更新日時）もコピーします。
+        /// </summary>
+        /// <param name="srcFilePath">コピー元のファイルのパス</param>
+        /// <param name="dstFilePath">コピー先のファイルのパス</param>
+        /// <param name="libLog">LibLogクラスのインスタンス。指定するとファイルコピーごとにログを出す。（デフォルト：null）</param>
+        /// <param name="copyTimeStamp">true:タイムスタンプ（更新日時）もコピーする（デフォルト）   false:しない</param>
+        /// <returns>bool | true:成功 false:失敗</returns>
+        public bool FileCopyFlush(string srcFilePath, string dstFilePath, LibLog libLog = null, bool copyTimeStamp = true)
+        {
+            try
+            {
+                using (FileStream srcStream = new FileStream(srcFilePath, FileMode.Open, FileAccess.Read))
+                using (FileStream dstStream = new FileStream(dstFilePath, FileMode.Create, FileAccess.Write))
+                {
+                    byte[] buffer = new byte[8192];
+                    int bytesRead;
+
+                    while ((bytesRead = srcStream.Read(buffer, 0, buffer.Length)) > 0)
+                    {
+                        dstStream.Write(buffer, 0, bytesRead);
+                    }
+
+                    // データがディスクに確実に書き込まれるようにフラッシュします
+                    dstStream.Flush(true);
+                }
+
+                if (copyTimeStamp)
+                {
+                    //DateTime creationTime = File.GetCreationTime(srcFilePath);
+                    //DateTime lastAccessTime = File.GetLastAccessTime(srcFilePath);
+                    DateTime lastWriteTime = File.GetLastWriteTime(srcFilePath);
+
+                    //File.SetCreationTime(dstFilePath, creationTime);
+                    //File.SetLastAccessTime(dstFilePath, lastAccessTime);
+                    File.SetLastWriteTime(dstFilePath, lastWriteTime);
+
+                    // アーカイブ属性を追加する（遅延書き込み防止のため）
+                    File.SetAttributes(dstFilePath, File.GetAttributes(dstFilePath) | FileAttributes.Archive);
+
+                    // アーカイブ属性を解除する
+                    //File.SetAttributes(filePath, File.GetAttributes(filePath) & ~FileAttributes.Archive);
+                }
+
+                if (libLog != null)
+                {
+                    libLog.WriteLine("ファイル（" + srcFilePath + "）をファイル（" + dstFilePath + "）にコピーしました。");
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // 例外（ファイルが見つからない、アクセス拒否など）を処理します
+                if (libLog != null)
+                {
+                    libLog.WriteLineError("ファイル（" + srcFilePath + "）をファイル（" + dstFilePath + "）にコピー失敗しました。ex.Message = " + ex.Message);
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 指定されたパス（ワイルドカード含む）に該当するファイルのパスをリストにして返します。
+        /// </summary>
+        /// <param name="path">パス（ワイルドカード含む）</param>
+        /// <returns>List＜string＞ | 該当するファイルのパスのリスト</returns>
+        public List<string> GetFilePaths(string path)
+        {
+            string directory = Path.GetDirectoryName(path);
+            string pattern = Path.GetFileName(path);
+
+            if (directory == null)
+            {
+                directory = Directory.GetCurrentDirectory();
+            }
+
+            string[] files = Directory.GetFiles(directory, pattern);
+            
+            return files.ToList();
+        }
+
+        /// <summary>
+        /// 指定されたフォルダ内に存在するファイルの数を返します。
+        /// </summary>
+        /// <param name="folderPath">フォルダのパス</param>
+        /// <returns>int | ファイルの数</returns>
+        public int GetFileCount(string folderPath)
+        {
+            if (!Directory.Exists(folderPath))
+            {
+                throw new DirectoryNotFoundException($"The directory '{folderPath}' does not exist.");
+            }
+
+            return Directory.GetFiles(folderPath).Length;
         }
     }
 }

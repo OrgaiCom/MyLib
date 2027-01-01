@@ -1,7 +1,7 @@
 ﻿/*
     The MIT License
 
-    Copyright(c) 2024 OrgaiCom
+    Copyright(c) 2026 OrgaiCom
 
     以下に定める条件に従い、本ソフトウェアおよび関連文書のファイル（以下「ソフトウェア」）
     の複製を取得するすべての人に対し、ソフトウェアを無制限に扱うことを無償で許可します。
@@ -44,7 +44,7 @@ namespace CommonClass
         /// </summary>
         public string strWarning = "[[Warning]] ";
 
-        string newLine = System.Environment.NewLine;
+        static string newLine = System.Environment.NewLine;
 
         TextBox textBox;
 

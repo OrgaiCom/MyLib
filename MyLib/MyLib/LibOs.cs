@@ -1,7 +1,7 @@
 ﻿/*
     The MIT License
 
-    Copyright(c) 2024 OrgaiCom
+    Copyright(c) 2026 OrgaiCom
 
     以下に定める条件に従い、本ソフトウェアおよび関連文書のファイル（以下「ソフトウェア」）
     の複製を取得するすべての人に対し、ソフトウェアを無制限に扱うことを無償で許可します。
@@ -24,6 +24,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -35,6 +36,26 @@ namespace CommonClass
     /// </summary>
     public class LibOs
     {
+        static LibMsgBox libMsgBox = new LibMsgBox();
+
+        /// <summary>
+        /// 指定されたパスのファイルやプロセスを開始します。
+        /// </summary>
+        /// <param name="path">ファイルパスやURL</param>
+        /// <returns>bool | true:成功 false:失敗</returns>
+        public bool ProcessStart(string path)
+        {
+            try
+            {
+                Process.Start(path);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         /// <summary>
         /// コマンドプロンプトで指定されたコマンドを実行します。
         /// </summary>
@@ -48,13 +69,52 @@ namespace CommonClass
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
 
-            Process proc = new Process();
-            proc.StartInfo = psi;
-            proc.Start();
+            using (Process proc = new Process())
+            {
+                proc.StartInfo = psi;
+                proc.Start();
 
-            proc.StandardInput.WriteLine(command);
-            proc.StandardInput.Close();
-            proc.WaitForExit();
+                proc.StandardInput.WriteLine(command);
+                proc.StandardInput.Close();
+                proc.WaitForExit();
+            }
+        }
+
+        /// <summary>
+        /// 指定されたDLLの 指定されたMethodを呼び出します。
+        /// </summary>
+        /// <param name="dllPath">DLLのパス</param>
+        /// <param name="className">クラス名（名前空間も含む）</param>
+        /// <param name="methodName">Method名</param>
+        /// <param name="parameters">引数</param>
+        /// <returns>object | 戻り値</returns>
+        public object DllLoadExec(string dllPath, string className, string methodName, object[] parameters)
+        {
+            object result;
+            //object[] parameters = { null };
+            //object[] parameters = new object[1];
+
+            // DLLをロードします
+            Assembly assembly = Assembly.LoadFrom(dllPath);
+
+            // クラス名を指定します（名前空間も含む場合があります）
+            //string className = "CommonDllClass.Class1";
+
+            // クラスのTypeオブジェクトを取得します
+            Type type = assembly.GetType(className);
+
+            // クラスのインスタンスを作成します
+            object instance = Activator.CreateInstance(type);
+
+            // メソッド名を指定してMethodInfoオブジェクトを取得します
+            MethodInfo methodInfo = type.GetMethod(methodName);
+
+            //parameters[0] = args;
+
+            // メソッドを呼び出します（引数がある場合は、第二引数に配列として渡します）
+            result = methodInfo.Invoke(instance, parameters);
+
+            return result;
         }
 
         /// <summary>
@@ -84,7 +144,7 @@ namespace CommonClass
 
             DialogResult dResult;
 
-            dResult = MessageBox.Show("PCをシャットダウンします。", "確認", MessageBoxButtons.OKCancel, MessageBoxIcon.Exclamation);
+            dResult = libMsgBox.ShowOkCancel("PCをシャットダウンします。");
 
             if (dResult == DialogResult.OK)
             {
@@ -108,7 +168,7 @@ namespace CommonClass
 
             DialogResult dResult;
 
-            dResult = MessageBox.Show("PCを再起動します。", "確認", MessageBoxButtons.OKCancel, MessageBoxIcon.Exclamation);
+            dResult = libMsgBox.ShowOkCancel("PCを再起動します。");
 
             if (dResult == DialogResult.OK)
             {
@@ -132,7 +192,7 @@ namespace CommonClass
 
             DialogResult dResult;
 
-            dResult = MessageBox.Show("OSをサインアウトします。", "確認", MessageBoxButtons.OKCancel, MessageBoxIcon.Exclamation);
+            dResult = libMsgBox.ShowOkCancel("OSをサインアウトします。");
 
             if (dResult == DialogResult.OK)
             {

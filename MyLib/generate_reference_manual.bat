@@ -1,0 +1,1 @@
+python generate_reference_manual.py

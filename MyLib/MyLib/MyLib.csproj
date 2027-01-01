@@ -75,10 +75,13 @@
     <Compile Include="LibFile.cs" />
     <Compile Include="LibLog.cs" />
     <Compile Include="LibMath.cs" />
+    <Compile Include="LibMsgBox.cs" />
     <Compile Include="LibOs.cs" />
     <Compile Include="LibRandom.cs" />
     <Compile Include="LibSp.cs" />
+    <Compile Include="LibSsss.cs" />
     <Compile Include="LibStr.cs" />
+    <Compile Include="LibText.cs" />
     <Compile Include="LibTime.cs" />
   </ItemGroup>
   <ItemGroup>

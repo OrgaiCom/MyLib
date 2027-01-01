@@ -77,19 +77,21 @@
             <param name="idx">挿入する位置 [in]</param>
             <returns>DataSet | DataTable挿入後のDataSet   失敗：null</returns>
         </member>
-        <member name="M:CommonClass.LibData.DataSetTableUp(System.Data.DataSet,System.Int32)">
+        <member name="M:CommonClass.LibData.DataSetTableUp(System.Data.DataSet,System.Int32,System.Int32)">
             <summary>
-            指定されたDataSetの 指定されたインデックスのテーブルを １つ上のインデックスに移動する。
+            指定されたDataSetの 指定されたインデックスのテーブル(複数行指定可能)を １つ上のインデックスに移動する。
             </summary>
             <param name="ds">DataSet</param>
             <param name="idx">移動するテーブルのインデックス</param>
+            <param name="tableNum">移動するテーブル数（デフォルト：1）</param>
         </member>
-        <member name="M:CommonClass.LibData.DataSetTableDown(System.Data.DataSet,System.Int32)">
+        <member name="M:CommonClass.LibData.DataSetTableDown(System.Data.DataSet,System.Int32,System.Int32)">
             <summary>
             指定されたDataSetの 指定されたインデックスのテーブルを １つ下のインデックスに移動する。
             </summary>
             <param name="ds">DataSet</param>
             <param name="idx">移動するテーブルのインデックス</param>
+            <param name="tableNum">移動するテーブル数（デフォルト：1）</param>
         </member>
         <member name="M:CommonClass.LibData.DataTablePlus(System.Data.DataTable,System.Data.DataTable)">
             <summary>
@@ -135,26 +137,29 @@
             <param name="searchWord">検索ワード</param>
             <returns>int | 最初に見つかったrowIndex   -1:見つからなかった</returns>
         </member>
-        <member name="M:CommonClass.LibData.DataTableInsertAtNewRow(System.Data.DataTable,System.Int32)">
+        <member name="M:CommonClass.LibData.DataTableInsertAtNewRow(System.Data.DataTable,System.Int32,System.Int32)">
             <summary>
             指定されたDataTableの 指定された位置に 新しい行を挿入する。
             </summary>
             <param name="dt">DataTable</param>
             <param name="idx">行を挿入する位置（0の場合は、先頭に追加）</param>
+            <param name="num">挿入する行数（デフォルト：1）</param>
         </member>
-        <member name="M:CommonClass.LibData.DataTableRowUp(System.Data.DataTable,System.Int32)">
+        <member name="M:CommonClass.LibData.DataTableRowUp(System.Data.DataTable,System.Int32,System.Int32)">
             <summary>
-            指定されたDataTableの 指定された行を １つ上に移動する。
+            指定されたDataTableの 指定された行(複数行指定可能)を １つ上に移動する。
             </summary>
             <param name="dt">DataTable</param>
             <param name="rowIdx">行のインデックス</param>
+            <param name="rowNum">移動する行数（デフォルト：1）</param>
         </member>
-        <member name="M:CommonClass.LibData.DataTableRowDown(System.Data.DataTable,System.Int32)">
+        <member name="M:CommonClass.LibData.DataTableRowDown(System.Data.DataTable,System.Int32,System.Int32)">
             <summary>
-            指定されたDataTableの 指定された行を １つ下に移動する。
+            指定されたDataTableの 指定された行(複数行指定可能)を １つ下に移動する。
             </summary>
             <param name="dt">DataTable</param>
             <param name="rowIdx">行のインデックス</param>
+            <param name="rowNum">移動する行数（デフォルト：1）</param>
         </member>
         <member name="M:CommonClass.LibData.DataGridViewNotSortable(System.Windows.Forms.DataGridView)">
             <summary>
@@ -202,6 +207,21 @@
             <param name="copySubDirs">true:再帰的にサブフォルダもコピーする（デフォルト）   false:しない</param>
             <returns>bool | true:成功   false:失敗</returns>
         </member>
+        <member name="M:CommonClass.LibFile.CreateDirectory(System.String)">
+            <summary>
+            指定されたパラメータのディレクトリを作成します。
+            </summary>
+            <param name="dirPath">ディレクトリのパス</param>
+            <returns>DirectoryInfo | 作成したディレクトリのDirectoryInfo</returns>
+        </member>
+        <member name="M:CommonClass.LibFile.MoveDirectory(System.String,System.String)">
+            <summary>
+            Directoryを移動/名前変更します。
+            </summary>
+            <param name="oldPath">変更前のパス</param>
+            <param name="newPath">変更後のパス</param>
+            <returns>bool | true:成功   false:失敗</returns>
+        </member>
         <member name="M:CommonClass.LibFile.FileCopyNewer(System.String,System.String,CommonClass.LibLog)">
             <summary>
             ファイルをコピーします。
@@ -212,14 +232,40 @@
             <param name="libLog">LibLogクラスのインスタンス。指定するとファイルコピーごとにログを出す。（デフォルト：null）</param>
             <returns>true:成功   false:失敗</returns>
         </member>
-        <member name="M:CommonClass.LibFile.FileCopyWithTimeStamp(System.String,System.String,CommonClass.LibLog)">
+        <member name="M:CommonClass.LibFile.FileCopy(System.String,System.String,CommonClass.LibLog)">
             <summary>
-            ファイルコピーを行います。タイムスタンプもコピーします。
+            ファイルコピーを行います。
             </summary>
             <param name="srcFilePath">コピー元のファイルのパス</param>
             <param name="dstFilePath">コピー先のファイルのパス</param>
             <param name="libLog">LibLogクラスのインスタンス。指定するとファイルコピーごとにログを出す。（デフォルト：null）</param>
             <returns>bool | true:成功   false:失敗</returns>
+        </member>
+        <member name="M:CommonClass.LibFile.FileCopyFlush(System.String,System.String,CommonClass.LibLog,System.Boolean)">
+            <summary>
+            ファイルコピーを行います。
+            ※遅延書き込みはしないようにします。
+            ※タイムスタンプ（更新日時）もコピーします。
+            </summary>
+            <param name="srcFilePath">コピー元のファイルのパス</param>
+            <param name="dstFilePath">コピー先のファイルのパス</param>
+            <param name="libLog">LibLogクラスのインスタンス。指定するとファイルコピーごとにログを出す。（デフォルト：null）</param>
+            <param name="copyTimeStamp">true:タイムスタンプ（更新日時）もコピーする（デフォルト）   false:しない</param>
+            <returns>bool | true:成功 false:失敗</returns>
+        </member>
+        <member name="M:CommonClass.LibFile.GetFilePaths(System.String)">
+            <summary>
+            指定されたパス（ワイルドカード含む）に該当するファイルのパスをリストにして返します。
+            </summary>
+            <param name="path">パス（ワイルドカード含む）</param>
+            <returns>List＜string＞ | 該当するファイルのパスのリスト</returns>
+        </member>
+        <member name="M:CommonClass.LibFile.GetFileCount(System.String)">
+            <summary>
+            指定されたフォルダ内に存在するファイルの数を返します。
+            </summary>
+            <param name="folderPath">フォルダのパス</param>
+            <returns>int | ファイルの数</returns>
         </member>
         <member name="T:CommonClass.LibLog">
             <summary>
@@ -294,6 +340,92 @@
             <param name="correctValues">正解の値のリスト</param>
             <returns>float | 誤差</returns>
         </member>
+        <member name="T:CommonClass.LibMsgBox">
+            <summary>
+            MessageBox関連のクラス
+            </summary>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowOk(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「OK」ボタン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："メッセージ"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowInfo(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「OK」ボタン付き。Informationアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："メッセージ"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowError(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「OK」ボタン付き。Errorアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："エラー"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowWarning(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「OK」ボタン付き。Warningアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："警告"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowOkCancel(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「OK」,「Cancel」ボタン付き。Exclamationアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："確認"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowYesNo(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「Yes」,「No」ボタン付き。Exclamationアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："確認"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowYesNoCancel(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「Yes」,「No」,「Cancel」ボタン付き。Exclamationアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："確認"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowRetryCancel(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「Retry」,「Cancel」ボタン付き。Exclamationアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："失敗"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
+        <member name="M:CommonClass.LibMsgBox.ShowAbortRetryIgnore(System.String,System.String)">
+            <summary>
+            指定した text を表示するメッセージBOXを表示します。
+            ※「Abort」,「Retry」,「Ignore」ボタン付き。Exclamationアイコン付き。
+            </summary>
+            <param name="text">表示するメッセージ</param>
+            <param name="caption">メッセージBOXのタイトル（デフォルト："失敗"）</param>
+            <returns>DialogResult | 結果</returns>
+        </member>
         <member name="T:CommonClass.LibOs">
             <summary>
             OS関連のクラス（シャットダウンやWifi等）
@@ -304,6 +436,16 @@
             コマンドプロンプトで指定されたコマンドを実行します。
             </summary>
             <param name="command">コマンド</param>
+        </member>
+        <member name="M:CommonClass.LibOs.DllLoadExec(System.String,System.String,System.String,System.Object[])">
+            <summary>
+            指定されたDLLの 指定されたMethodを呼び出します。
+            </summary>
+            <param name="dllPath">DLLのパス</param>
+            <param name="className">クラス名（名前空間も含む）</param>
+            <param name="methodName">Method名</param>
+            <param name="parameters">引数</param>
+            <returns>object | 戻り値</returns>
         </member>
         <member name="M:CommonClass.LibOs.ConnectWifi(System.String)">
             <summary>
@@ -718,6 +860,29 @@
             </summary>
             <param name="str">変換する文字列</param>
             <returns>string | 変換後の文字列</returns>
+        </member>
+        <member name="T:CommonClass.LibText">
+            <summary>
+            テキストファイル関連のクラス
+            </summary>
+        </member>
+        <member name="M:CommonClass.LibText.ReadText(System.String)">
+            <summary>
+            指定されたパスのテキストファイルの内容を読み込んで、文字列として返します。
+            </summary>
+            <param name="filePath">テキストファイルのパス</param>
+            <returns>string | 読み込んだテキストファイルの内容   null:失敗</returns>
+        </member>
+        <member name="M:CommonClass.LibText.WriteText(System.String,System.String,System.Boolean)">
+            <summary>
+            指定されたパスのテキストファイルに指定された文字列を書き込みます。
+            ただし、遅延書き込みはしないようにします。（デフォルトでクローズ前にFlushします）
+            また既にテキストファイルが存在する場合は、作り直します。
+            </summary>
+            <param name="filePath">テキストファイルのパス</param>
+            <param name="str">書き込む文字列</param>
+            <param name="flushFlag">true:クローズ前にFlushする（デフォルト）   false:しない</param>
+            <returns>bool | true:成功   false:失敗</returns>
         </member>
         <member name="T:CommonClass.LibTime">
             <summary>
